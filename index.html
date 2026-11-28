@@ -143,14 +143,11 @@ table.t{width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom:-1p
  <small id="ds"></small>
  <div class="sec"><b>फोनमधील बॅकअप फोल्डर</b><small id="fst"></small>
   <span id="fsec"><button id="fp">फोल्डर निवडा</button>
+  <small id="pst"></small><button id="pp">PDF फोल्डर निवडा (USB / वेगळा)</button>
   <label>आपोआप जतन दर <select id="si"><option value="5">५ सेकंद</option><option value="10">१० सेकंद</option><option value="30">३० सेकंद</option><option value="60">१ मिनिट</option></select></label>
   <label><input type="checkbox" id="sa"> जुन्या बॅकअप फाइल आपोआप पुसा</label>
   <label>इतक्या दिवसांनी <select id="sd"><option value="7">७ दिवस</option><option value="30">३० दिवस</option><option value="90">९० दिवस</option></select></label></span></div>
- <button id="b1">हे कागद .txt म्हणून जतन करा</button>
- <button id="bk">सर्व कागद बॅकअप (.txt)</button>
- <button id="bs" class="g" hidden>सर्व कागद शेअर करा</button>
  <button id="br">बॅकअप परत आणा (.txt)</button>
- <button id="bi" class="g" hidden>ॲप इन्स्टॉल करा</button>
  <button id="bc" class="x">बंद करा</button>
  <input type="file" id="bf" accept=".txt,.json,text/plain" multiple hidden>
 </div></div>
@@ -279,6 +276,7 @@ mb.onclick=doShare;
 msg.onclick=e=>{if(e.target===msg)msg.style.display='none'};
 
 sh.onclick=async()=>{
+ await pdfReady();
  show('PDF तयार होत आहे... कृपया थांबा');
  try{
   const el=document.getElementById(cur).cloneNode(true);
@@ -316,10 +314,11 @@ sh.onclick=async()=>{
   const name=(curDoc?curDoc.name:names[cur]+' '+d.getDate()+'-'+(d.getMonth()+1)+'-'+d.getFullYear())+'.pdf';
   const blob=await html2pdf().set({margin:25.4,image:{type:'jpeg',quality:.95},html2canvas:{scale:2,backgroundColor:'#fff'},jsPDF:{unit:'mm',format:'a4'},pagebreak:{mode:['css','legacy'],avoid:['tr','.ln']}}).from(el).outputPdf('blob');
   file=new File([blob],name,{type:'application/pdf'});
+  const sv=await savePdf(file),note=sv?'PDF जतन झाला ('+sv+' फोल्डर). ':'';
   if(navigator.canShare&&navigator.canShare({files:[file]})){
    try{await navigator.share({files:[file]});msg.style.display='none'}
-   catch(e){if(e.name==='AbortError')msg.style.display='none';else show('PDF तयार आहे. खालील बटन दाबा.',true)}
-  }else{dl();show('PDF डाउनलोड झाला.')}
+   catch(e){if(e.name==='AbortError'){if(sv)show(note);else msg.style.display='none'}else show(note+'PDF तयार आहे. खालील बटन दाबा.',true)}
+  }else if(sv){show(note)}else{dl();show('PDF डाउनलोड झाला.')}
  }catch(e){show('PDF बनवता आला नाही. ')}
 };
 
@@ -539,6 +538,7 @@ async function cleanOld(){                              /* delete only this app'
 async function fsInit(){
  if(!FS)return;
  try{dirH=(await idbGet('dir'))||null}catch(e){dirH=null}
+ try{pdfH=(await idbGet('pdf'))||null}catch(e){pdfH=null}
  if(dirH){try{fsState=(await dirH.queryPermission({mode:'readwrite'}))==='granted'?'ok':'perm'}catch(e){fsState='perm'}}
  updBanner();if(fsState==='ok'){flushFile();cleanOld()}
 }
@@ -558,6 +558,34 @@ async function grantDir(){
  if(fsState==='ok'){await flushFile();cleanOld()}
  updBanner();dstat();
 }
+let pdfH=null;
+const pdfStatus=()=>pdfH?('फोल्डर '+pdfH.name):(dirH&&fsState==='ok'?('बॅकअप फोल्डरमधील "PDF" उपफोल्डर'):'फोल्डर निवडलेला नाही');
+async function pickPdfDir(){
+ try{
+  const h=await showDirectoryPicker({id:'kagadpatre-pdf',mode:'readwrite'});
+  const p=await h.requestPermission({mode:'readwrite'});if(p!=='granted')return;
+  pdfH=h;await idbSet('pdf',h);
+ }catch(e){if(e&&e.name!=='AbortError')alert('हे फोल्डर निवडता आले नाही.\nUSB मध्ये आधी एक नवीन फोल्डर (उदा. "PDF") बनवून तो निवडा.')}
+ dstat();
+}
+async function pdfReady(){                              /* call at the start of a tap, so the permission box is allowed */
+ try{
+  if(pdfH){if(await pdfH.queryPermission({mode:'readwrite'})!=='granted')await pdfH.requestPermission({mode:'readwrite'})}
+  else if(dirH&&fsState==='perm')await grantDir();
+ }catch(e){}
+}
+async function savePdf(file){
+ try{
+  let h=null;
+  if(pdfH){if(await pdfH.queryPermission({mode:'readwrite'})==='granted')h=pdfH}
+  else if(dirH&&fsState==='ok')h=await dirH.getDirectoryHandle('PDF',{create:true});
+  if(!h)return '';
+  const fh=await h.getFileHandle(file.name,{create:true});
+  const w=await fh.createWritable();await w.write(file);await w.close();
+  return h.name;
+ }catch(e){return ''}
+}
+$('pp').onclick=pickPdfDir;
 function updBanner(){
  let t='',b='';
  if(FS&&!bnOff){
@@ -578,9 +606,8 @@ function setTimer(){clearInterval(tmr);tmr=setInterval(()=>{saveDoc();flushFile(
 const dm=$('dm'),ds=$('ds'),bf=$('bf');
 function dstat(){
  const t=lastSave?new Date(lastSave).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'';
- const lx=+localStorage.getItem(LX)||0;
  let f;
- if(!FS)f='⚠ या ब्राउझरमध्ये फोनच्या फोल्डरमध्ये आपोआप फाइल जतन होत नाही (Android Chrome १३२ किंवा नवीन लागते). कागद ॲपमध्ये जतन राहतात; आठवड्यातून एकदा "सर्व कागद बॅकअप" करा.';
+ if(!FS)f='⚠ या ब्राउझरमध्ये फोनच्या फोल्डरमध्ये आपोआप फाइल जतन होत नाही (Android Chrome १३२ किंवा नवीन लागते). कागद ॲपमध्ये जतन राहतात.';
  else if(fsState==='ok')f='✔ फोल्डर: '+(dirH&&dirH.name||'')+(lastFile?' · शेवटची फाइल '+new Date(lastFile).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'');
  else if(fsState==='perm')f='⚠ फोल्डरला परवानगी हवी आहे';
  else if(fsState==='gone')f='⚠ फोल्डर सापडत नाही';
@@ -588,9 +615,10 @@ function dstat(){
  if(fsErr&&fsState==='ok')f+='\nत्रुटी: '+fsErr;
  ds.textContent=(ok?'✔ कागद आपोआप या फोनमध्ये जतन होतात'+(t?' ('+t+')':''):'⚠ ब्राउझर स्टोरेज बंद आहे, माहिती जतन होत नाही!')
   +'\nएकूण कागद: '+docs.length
-  +'\nशेवटचा संपूर्ण बॅकअप: '+(lx?new Date(lx).toLocaleDateString('en-GB'):'अजून नाही')
-  +'\nॲप आवृत्ती: v10';
+  +'\nPDF: '+pdfStatus()
+  +'\nॲप आवृत्ती: v11';
  ds.style.whiteSpace='pre-line';
+ $('pst').textContent='PDF जतन: '+pdfStatus();$('pst').style.whiteSpace='pre-line';
  $('fst').textContent=f;$('fst').style.whiteSpace='pre-line';
  $('fsec').hidden=!FS;
  $('fp').textContent=fsState==='perm'?'परवानगी द्या':(dirH?'फोल्डर बदला':'फोल्डर निवडा');
@@ -599,17 +627,12 @@ function dstat(){
 }
 const fileOf=(o,name)=>new File([JSON.stringify(o)],name,{type:'text/plain'});
 const dlFile=f=>{const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)};
-db.onclick=()=>{saveDoc();dstat();$('bs').hidden=!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.txt',{type:'text/plain'})]}));$('bi').hidden=!inst;dm.style.display='flex'};
+db.onclick=()=>{saveDoc();dstat();dm.style.display='flex'};
 $('bc').onclick=()=>dm.style.display='none';
 dm.onclick=e=>{if(e.target===dm)dm.style.display='none'};
 $('si').onchange=()=>{settings.interval=+$('si').value||5;saveSettings();setTimer();dstat()};
 $('sa').onchange=()=>{settings.autoDel=$('sa').checked;saveSettings();dstat();cleanOld()};
 $('sd').onchange=()=>{settings.days=+$('sd').value||30;saveSettings();cleanOld()};
-$('b1').onclick=()=>{if(!curDoc)return;saveDoc();dlFile(fileOf(docBlob(curDoc),curDoc.fileName))};
-$('bk').onclick=()=>{dlFile(fileOf(allBlob(),'kagadpatre-backup-'+today()+'.txt'));localStorage.setItem(LX,Date.now());dstat()};
-$('bs').onclick=async()=>{
- try{await navigator.share({files:[fileOf(allBlob(),'kagadpatre-backup-'+today()+'.txt')]});localStorage.setItem(LX,Date.now());dstat()}catch(e){}
-};
 $('br').onclick=()=>bf.click();
 bf.onchange=async()=>{
  const fl=[...bf.files];bf.value='';if(!fl.length)return;
@@ -623,8 +646,6 @@ bf.onchange=async()=>{
 };
 
 /* install + offline */
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e});
-$('bi').onclick=async()=>{if(inst){inst.prompt();await inst.userChoice;inst=null;$('bi').hidden=true}};
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 
