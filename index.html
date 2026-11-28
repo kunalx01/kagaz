@@ -77,23 +77,49 @@ table.t{width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom:-1p
  .nb td{border-color:#fff}
  tr.h1 td{border-color:#fff}
  tr.h2 td{border-color:#fff #fff #000 #fff}
- span.f{border-bottom:0}
+ span.f,span.mir{border-bottom:0!important}
  .bxo{border-color:#fff!important}
 }
 .out .nb td{border-color:#fff}
 .out .bxo{border-color:#fff!important}
 .out tr.h1 td{border-color:#fff}
 .out tr.h2 td{border-color:#fff #fff #000 #fff}
+#dt{flex:1;min-width:0;display:flex;align-items:center;font-weight:700;font-size:13px;line-height:1.25}
+#dt span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+#lsb{flex:none!important;white-space:nowrap}
+#nb{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + var(--sb) + 12px);z-index:6;border:0;border-radius:999px;background:#128c4a;color:#fff;font-family:inherit;font-weight:700;font-size:17px;padding:13px 22px;box-shadow:0 3px 12px #0007;white-space:nowrap}
+#bn{position:fixed;top:calc(56px + var(--st));left:6px;right:6px;z-index:5;background:#fff3cd;border:1px solid #e0b100;border-radius:10px;padding:8px;display:flex;align-items:center;gap:6px;font-size:13px;box-shadow:0 2px 8px #0004}
+#bn[hidden]{display:none}
+#bn span{flex:1}
+#bn button{font-family:inherit;font-weight:700;font-size:13px;border:0;border-radius:8px;padding:8px 10px;background:#1a56c4;color:#fff}
+#bn #bx{background:#e5e7eb;color:#000}
+#nw,#ls{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:9}
+#nw .bx,#ls .bx,#dm .bx{max-height:88vh;overflow:auto}
+#nw .bx,#ls .bx{background:#fff;padding:18px;border-radius:14px;width:90%;max-width:400px;display:flex;flex-direction:column;gap:10px;font-size:16px}
+#nw h2,#ls h2{margin:0;font-size:18px}
+#nw button,#ls button,#dm select{font-family:inherit;font-weight:700;font-size:16px;border:0;border-radius:10px}
+#nw .ty{display:block;width:100%;padding:12px;margin-bottom:8px;text-align:left;background:#1a56c4;color:#fff}
+#nw .ty small,#ls .op small{font-weight:400;opacity:.85;font-size:12px}
+#nw .x,#ls .x{padding:12px;background:#e5e7eb;color:#000}
+#nw .x[hidden]{display:none}
+#ls .it{display:flex;gap:6px;margin-bottom:8px}
+#ls .op{flex:1;min-width:0;padding:10px;text-align:left;background:#eef3fc;color:#000;word-break:break-word}
+#ls .it.on .op{outline:2px solid #1a56c4}
+#ls .rm{width:48px;background:#fbe9e7;font-size:20px}
+#dm .sec{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid #ccc;border-radius:10px}
+#dm .sec span{display:flex;flex-direction:column;gap:8px}
+#dm .sec span[hidden]{display:none}
+#dm label{font-size:14px;display:flex;align-items:center;gap:8px;justify-content:space-between}
+#dm label:has(#sa){justify-content:flex-start}
+#dm select{padding:8px;background:#e5e7eb;color:#000}
 </style>
 </head>
 <body>
 <div id="top" class="ui">
- <button data-p="a" class="on">दोषारोप पत्र</button>
- <button data-p="b">केस डायरी</button>
- <button data-p="c">पत्र</button>
- <button data-p="d">कोरे पत्र</button>
- <button data-p="e">फेरिस्त</button>
+ <button id="lsb">📂 माझे कागद</button>
+ <div id="dt"><span></span></div>
 </div>
+<div id="bn" class="ui" hidden><span id="bt"></span><button id="bg"></button><button id="bx">नंतर</button></div>
 <div id="sc"><div id="wrap">
  <div class="page on" id="a"></div>
  <div class="page" id="b"></div>
@@ -109,15 +135,24 @@ table.t{width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom:-1p
  <button class="d" id="db" aria-label="बॅकअप">💾</button>
  <button class="c" id="cl">पुसा</button>
 </div>
+<button id="nb" class="ui">＋ नवीन कागद बनवा</button>
+<div id="nw"><div class="bx"><h2>कोणते कागद बनवायचे?</h2><div id="nwl"></div><button id="nwc" class="x">बंद करा</button></div></div>
+<div id="ls"><div class="bx"><h2>माझे कागद</h2><div id="lsl"></div><button id="lsc" class="x">बंद करा</button></div></div>
 <div id="dm"><div class="bx">
  <h2>माहिती व बॅकअप</h2>
  <small id="ds"></small>
- <button id="bk">बॅकअप जतन करा (.txt)</button>
- <button id="bs" class="g" hidden>बॅकअप शेअर करा</button>
+ <div class="sec"><b>फोनमधील बॅकअप फोल्डर</b><small id="fst"></small>
+  <span id="fsec"><button id="fp">फोल्डर निवडा</button>
+  <label>आपोआप जतन दर <select id="si"><option value="5">५ सेकंद</option><option value="10">१० सेकंद</option><option value="30">३० सेकंद</option><option value="60">१ मिनिट</option></select></label>
+  <label><input type="checkbox" id="sa"> जुन्या बॅकअप फाइल आपोआप पुसा</label>
+  <label>इतक्या दिवसांनी <select id="sd"><option value="7">७ दिवस</option><option value="30">३० दिवस</option><option value="90">९० दिवस</option></select></label></span></div>
+ <button id="b1">हे कागद .txt म्हणून जतन करा</button>
+ <button id="bk">सर्व कागद बॅकअप (.txt)</button>
+ <button id="bs" class="g" hidden>सर्व कागद शेअर करा</button>
  <button id="br">बॅकअप परत आणा (.txt)</button>
  <button id="bi" class="g" hidden>ॲप इन्स्टॉल करा</button>
  <button id="bc" class="x">बंद करा</button>
- <input type="file" id="bf" accept=".txt,.json,text/plain" hidden>
+ <input type="file" id="bf" accept=".txt,.json,text/plain" multiple hidden>
 </div></div>
 <div id="msg"><div><span id="mt"></span><br><button id="mb" style="display:none">शेअर करा</button></div></div>
 
@@ -176,13 +211,13 @@ const labs=['फिर्यादीचे नाव','आरोपीचे �
 const nums=['४','५','६','७','८','९','१०','११','१२','१३','१४'];
 document.getElementById('b').innerHTML=`
 <table class="t"><colgroup><col style="width:7%"><col style="width:39%"><col style="width:54%"></colgroup>
-<tr class="h1"><td></td><td><b>केसडायरी X</b></td><td><b>मा. डा. नं.</b> ${f(4)}</td></tr>
+<tr class="h1"><td></td><td><b>केसडायरी X</b> <span class="f fx" ${E} style="min-width:5em"></span></td><td><b>मा. डा. नं.</b> ${f(4)}</td></tr>
 <tr class="h2"><td></td><td>दि. ${dt}</td><td>दिनांक ${dt}</td></tr>
 ${row('१','पोलीस ठाणे','धरणगांव')}
 ${row('२','जिल्हा','जळगांव')}
 ${row('३','अन्वेषण अधिकारी',B())}
 ${labs.map((l,i)=>row(nums[i],l,B())).join('')}
-${row('१५','केसडायरी','गुरनं. '+f(3)+' /२६ X दि. '+dt)}
+${row('१५','केसडायरी','<div class="fit" data-fs="11.5" style="display:flex;align-items:baseline;white-space:nowrap;font-size:11.5pt"><span style="flex:none">गुरनं.&nbsp;</span>'+f(2.6).replace('<span','<span').replace('style="','style="flex:none;')+'<span style="flex:none">&nbsp;/२६&nbsp;X&nbsp;</span><span class="mir" style="flex:none;min-width:3.6em;text-align:center;display:inline-block;border-bottom:1px dotted #555"></span><span style="flex:none">&nbsp;&nbsp;दि.&nbsp;</span>'+f(1.8).replace('style="','style="flex:none;')+'<span style="flex:none">&nbsp;/&nbsp;</span>'+f(1.8).replace('style="','style="flex:none;')+'<span style="flex:none">&nbsp;/ २०२६</span></div>')}
 </table>
 <h3 style="margin-top:12px">तपासाचा खुलासा:-</h3>
 <div class="f letter" ${E} style="min-height:120mm;font-size:12pt;line-height:1.7"></div>`;
@@ -218,12 +253,6 @@ const wrap=document.getElementById('wrap');
 const setZ=v=>{z=Math.max(.3,Math.min(2.2,v));wrap.style.zoom=z};
 setZ((innerWidth-14)/794);
 
-document.querySelectorAll('#top button').forEach(b=>b.onclick=()=>{
- cur=b.dataset.p;sched();
- document.querySelectorAll('#top button').forEach(x=>x.classList.toggle('on',x===b));
- document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===cur));
- document.getElementById('sc').scrollTop=0;
-});
 zi.onclick=()=>setZ(z+.15);
 zo.onclick=()=>setZ(z-.15);
 pr.onclick=()=>print();
@@ -256,7 +285,7 @@ sh.onclick=async()=>{
   el.className='out';el.style.cssText='width:159.2mm;padding:0;margin:0;background:#fff;font-size:11.5pt;line-height:1.5';
   el.querySelectorAll('.ui').forEach(x=>x.remove());
   el.querySelectorAll('.f').forEach(x=>{x.style.background='none';x.style.boxShadow='none'});
-  el.querySelectorAll('span.f').forEach(x=>x.style.borderBottom='0');
+  el.querySelectorAll('span.f,span.mir').forEach(x=>x.style.borderBottom='0');
   /* Marathi fix: html2canvas splits text between every character when word-break/overflow-wrap is break-word, which breaks Devanagari shaping. Use normal wrapping only in the PDF copy. */
   el.querySelectorAll('*').forEach(x=>{x.style.wordBreak='normal';x.style.overflowWrap='normal'});
   /* Page-break fix: split long free-text boxes into one block per printed line, so a page break can only fall between lines, never through a line. */
@@ -284,7 +313,7 @@ sh.onclick=async()=>{
   }catch(e){}
   el.remove();el.style.position='';el.style.left='';el.style.top='';
   const d=new Date();
-  const name=names[cur]+' '+d.getDate()+'-'+(d.getMonth()+1)+'-'+d.getFullYear()+'.pdf';
+  const name=(curDoc?curDoc.name:names[cur]+' '+d.getDate()+'-'+(d.getMonth()+1)+'-'+d.getFullYear())+'.pdf';
   const blob=await html2pdf().set({margin:25.4,image:{type:'jpeg',quality:.95},html2canvas:{scale:2,backgroundColor:'#fff'},jsPDF:{unit:'mm',format:'a4'},pagebreak:{mode:['css','legacy'],avoid:['tr','.ln']}}).from(el).outputPdf('blob');
   file=new File([blob],name,{type:'application/pdf'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){
@@ -305,99 +334,292 @@ function fixDigits(box){
 }
 document.addEventListener('input',e=>{const b=e.target.closest&&e.target.closest('.f');if(b)fixDigits(b)},true);
 
-/* ---------- local storage (autosave), backup as text, install ---------- */
+/* ---------- many saved papers (documents), autosave, backup files, install ---------- */
 const $=i=>document.getElementById(i),pages=['a','b','c','d','e'];
-const K='kagadpatre_v1',BK=K+'_bak',SN=K+'_snap_',LX=K+'_lastexport';
-let ok=true,lastSave=0,bakT=0,loaded=false,timer=null,inst=null;
-const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-function snap(){
- const o={app:'kagadpatre',v:1,cur,pages:{}};
- pages.forEach(id=>{const p=$(id);o.pages[id]={
-  r:[...p.querySelectorAll('table.ct tbody')].map(t=>t.rows.length),
-  f:[...p.querySelectorAll('.f')].map(x=>x.textContent),
-  c:[...p.querySelectorAll('.cb')].map(x=>x.classList.contains('on')?1:0)}});
- return o;
+const K='kagadpatre_v1',BK=K+'_bak',SN=K+'_snap_',LX=K+'_lastexport';   /* old single-paper keys: kept, only used to bring old data in */
+const IX='kagadpatre_docs',DK='kagadpatre_doc_',AC='kagadpatre_active',ST='kagadpatre_settings';
+let ok=true,lastSave=0,loaded=false,timer=null,inst=null,docs=[],curDoc=null;const bakT={};
+const settings={interval:5,autoDel:true,days:30};
+try{Object.assign(settings,JSON.parse(localStorage.getItem(ST)||'{}'))}catch(e){}
+const saveSettings=()=>{try{localStorage.setItem(ST,JSON.stringify(settings))}catch(e){}};
+const p2=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+const stamp=d=>p2(d.getDate())+'-'+p2(d.getMonth()+1)+'-'+d.getFullYear()+' '+p2(d.getHours())+'-'+p2(d.getMinutes());
+const fmt=t=>{const d=new Date(t);return p2(d.getDate())+'-'+p2(d.getMonth()+1)+'-'+d.getFullYear()+' '+p2(d.getHours())+':'+p2(d.getMinutes())};
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+function syncMir(p){const a=p.querySelector('.fx'),m=p.querySelector('.mir');if(a&&m)m.textContent=a.textContent.trim()}
+document.addEventListener('input',e=>{const p=e.target.closest&&e.target.closest('.page');if(p)syncMir(p)});
+function snapPage(id){const p=$(id);return{
+ r:[...p.querySelectorAll('table.ct tbody')].map(t=>t.rows.length),
+ f:[...p.querySelectorAll('.f:not(.fx)')].map(x=>x.textContent),
+ x:[...p.querySelectorAll('.fx')].map(x=>x.textContent),
+ c:[...p.querySelectorAll('.cb')].map(x=>x.classList.contains('on')?1:0)}}
+function applyPage(id,s){
+ s=s||{};if(id==='c'&&s.f&&s.f.length===1)s.f=['','','','','',s.f[0],''];
+ const p=$(id);p.innerHTML=init[id];
+ p.querySelectorAll('table.ct tbody').forEach((tb,i)=>{const n=s.r&&s.r[i]||tb.rows.length;
+  while(tb.rows.length<n){const r=tb.lastElementChild.cloneNode(true);r.querySelectorAll('.f').forEach(x=>x.textContent='');tb.appendChild(r)}});
+ p.querySelectorAll('.f:not(.fx)').forEach((x,i)=>{if(s.f&&typeof s.f[i]==='string')x.textContent=toMr(s.f[i])});
+ p.querySelectorAll('.fx').forEach((x,i)=>{if(s.x&&typeof s.x[i]==='string')x.textContent=toMr(s.x[i])});
+ syncMir(p);
+ p.querySelectorAll('.cb').forEach((x,i)=>x.classList.toggle('on',!!(s.c&&s.c[i])));
 }
-function apply(o){
- pages.forEach(id=>{const s=o.pages&&o.pages[id];if(!s)return;if(id==='c'&&s.f&&s.f.length===1)s.f=['','','','','',s.f[0],''];const p=$(id);p.innerHTML=init[id];
-  p.querySelectorAll('table.ct tbody').forEach((tb,i)=>{const n=s.r&&s.r[i]||tb.rows.length;
-   while(tb.rows.length<n){const r=tb.lastElementChild.cloneNode(true);r.querySelectorAll('.f').forEach(x=>x.textContent='');tb.appendChild(r)}});
-  p.querySelectorAll('.f').forEach((x,i)=>{if(s.f&&typeof s.f[i]==='string')x.textContent=toMr(s.f[i])});
-  p.querySelectorAll('.cb').forEach((x,i)=>x.classList.toggle('on',!!(s.c&&s.c[i])));
- });
- if(o.cur&&names[o.cur])showTab(o.cur);
+const hasContent=s=>!!s&&((s.f||[]).concat(s.x||[]).some(x=>String(x).trim())||(s.c||[]).some(x=>x)||(s.r||[]).some(n=>n>1));
+const valid=raw=>{try{const o=JSON.parse(raw);if(o&&o.app==='kagadpatre'&&(o.pages||o.docs))return o}catch(e){}return null};
+
+/* ----- the list of papers (kept in the phone's browser storage) ----- */
+function readIndex(){try{const a=JSON.parse(localStorage.getItem(IX));return Array.isArray(a)?a:null}catch(e){return null}}
+function writeIndex(){try{localStorage.setItem(IX,JSON.stringify(docs));ok=true}catch(e){ok=false}db.style.background=ok?'':'#b3261e'}
+function getState(id){for(const k of [DK+id,DK+id+'_bak']){try{const s=JSON.parse(localStorage.getItem(k));if(s)return s}catch(e){}}return null}
+const recent=()=>docs.reduce((a,b)=>!a||b.updated>a.updated?b:a,null);
+function setTitle(){
+ $('dt').firstChild.textContent=curDoc?curDoc.name:'';
+ $('lsb').textContent='📂 माझे कागद ('+toMr(String(docs.length))+')';
 }
-const valid=raw=>{try{const o=JSON.parse(raw);if(o&&o.app==='kagadpatre'&&o.pages)return o}catch(e){}return null};
-function load(){
+
+/* ----- save the open paper (browser storage); the backup file follows on the timer ----- */
+const dirty=new Set();
+function saveDoc(){
+ if(!loaded||!curDoc)return;
  try{
-  const keys=[K,BK],sn=[];
-  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf(SN)===0)sn.push(k)}
-  sn.sort().reverse();
-  for(const k of keys.concat(sn)){const raw=localStorage.getItem(k),o=raw&&valid(raw);if(o){apply(o);return}}
- }catch(e){ok=false}
-}
-function save(){
- if(!loaded)return;
- try{
-  const raw=JSON.stringify(snap()),prev=localStorage.getItem(K);
-  if(prev&&prev!==raw&&Date.now()-bakT>600000){localStorage.setItem(BK,prev);bakT=Date.now()}
-  localStorage.setItem(K,raw);
-  const sk=SN+today();
-  if(!localStorage.getItem(sk)){
-   localStorage.setItem(sk,raw);
-   const all=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf(SN)===0)all.push(k)}
-   all.sort();while(all.length>7)localStorage.removeItem(all.shift());
-  }
-  ok=true;lastSave=Date.now();
+  const s=snapPage(curDoc.type),raw=JSON.stringify(s),prev=localStorage.getItem(DK+curDoc.id);
+  if(prev===raw){ok=true;return}
+  if(prev&&Date.now()-(bakT[curDoc.id]||0)>600000){localStorage.setItem(DK+curDoc.id+'_bak',prev);bakT[curDoc.id]=Date.now()}
+  localStorage.setItem(DK+curDoc.id,raw);
+  curDoc.updated=Date.now();
+  curDoc.pv=s.f.filter(x=>x.trim()).slice(0,2).join(' · ').slice(0,50);
+  writeIndex();dirty.add(curDoc.id);ok=true;lastSave=Date.now();
  }catch(e){ok=false}
  db.style.background=ok?'':'#b3261e';
 }
-function sched(){clearTimeout(timer);timer=setTimeout(save,400)}
+function sched(){clearTimeout(timer);timer=setTimeout(saveDoc,400)}
 document.addEventListener('input',sched);
-addEventListener('pagehide',()=>{clearTimeout(timer);save()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(timer);save()}});
+addEventListener('pagehide',()=>{clearTimeout(timer);saveDoc();flushFile()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(timer);saveDoc();flushFile()}});
+function showTab(id){cur=id;document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===id))}
 
-function showTab(id){
- cur=id;
- document.querySelectorAll('#top button').forEach(x=>x.classList.toggle('on',x.dataset.p===id));
- document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===id));
+function openDoc(id){
+ const m=docs.find(d=>d.id===id);if(!m)return;
+ clearTimeout(timer);saveDoc();
+ applyPage(m.type,getState(m.id)||{});
+ curDoc=m;showTab(m.type);
+ try{localStorage.setItem(AC,m.id)}catch(e){}
+ setTitle();$('sc').scrollTop=0;setTimeout(fitLine,0);
+}
+function newDoc(type){
+ clearTimeout(timer);saveDoc();
+ const base=names[type]+' '+stamp(new Date());let name=base,i=2;
+ while(docs.some(d=>d.name===name))name=base+' ('+(i++)+')';
+ const m={id:newId(),type,name,fileName:name+'.txt',created:Date.now(),updated:Date.now(),pv:''};
+ docs.unshift(m);applyPage(type,{});curDoc=m;showTab(type);
+ try{localStorage.setItem(DK+m.id,JSON.stringify(snapPage(type)));localStorage.setItem(AC,m.id)}catch(e){ok=false}
+ writeIndex();dirty.add(m.id);flushFile();setTitle();$('sc').scrollTop=0;setTimeout(fitLine,0);
+}
+function delDoc(id){
+ const m=docs.find(d=>d.id===id);if(!m)return;
+ if(!confirm('"'+m.name+'" हे कागद हटवायचे का?\n(फोल्डरमधील बॅकअप फाइल आपोआप हटणार नाही.)'))return;
+ try{localStorage.removeItem(DK+id);localStorage.removeItem(DK+id+'_bak')}catch(e){}
+ dirty.delete(id);docs=docs.filter(d=>d!==m);writeIndex();
+ if(curDoc===m){
+  curDoc=null;const n=recent();
+  if(n)openDoc(n.id);else{applyPage(cur,{});setTitle();$('ls').style.display='none';showChooser()}
+ }
+ setTitle();renderList();
 }
 
-/* backup dialog */
+/* ----- lists / chooser ----- */
+const TYPES=[['a','दोषारोप पत्र','बी.एन.एस.एस. कलम १९३'],['b','केस डायरी','केसडायरी व तपासाचा खुलासा'],['c','पत्र','प्रति / विषय / रिपोर्ट'],['d','कोरे पत्र','कोरा कागद'],['e','फेरिस्त','कागद पत्राची फेरिस्त']];
+function showChooser(){$('nwc').hidden=!docs.length;$('nw').style.display='flex'}
+TYPES.forEach(([t,n,s])=>{
+ const b=document.createElement('button');b.className='ty';
+ const x=document.createElement('b');x.textContent=n;const y=document.createElement('small');y.textContent=s;
+ b.append(x,document.createElement('br'),y);
+ b.onclick=()=>{$('nw').style.display='none';newDoc(t)};
+ $('nwl').append(b);
+});
+$('nb').onclick=showChooser;
+$('nwc').onclick=()=>$('nw').style.display='none';
+$('nw').onclick=e=>{if(e.target===$('nw')&&docs.length)$('nw').style.display='none'};
+function renderList(){
+ const L=$('lsl');L.textContent='';
+ [...docs].sort((a,b)=>b.updated-a.updated).forEach(m=>{
+  const row=document.createElement('div');row.className='it'+(curDoc===m?' on':'');
+  const o=document.createElement('button');o.className='op';
+  const b=document.createElement('b');b.textContent=m.name;
+  const s=document.createElement('small');s.textContent=fmt(m.updated)+(m.pv?' · '+m.pv:'');
+  o.append(b,document.createElement('br'),s);
+  o.onclick=()=>{$('ls').style.display='none';openDoc(m.id)};
+  const x=document.createElement('button');x.className='rm';x.textContent='🗑';x.setAttribute('aria-label','हटवा');x.onclick=()=>delDoc(m.id);
+  row.append(o,x);L.append(row);
+ });
+ if(!docs.length)L.textContent='अजून कागद नाहीत.';
+}
+$('lsb').onclick=()=>{saveDoc();renderList();$('ls').style.display='flex'};
+$('lsc').onclick=()=>$('ls').style.display='none';
+$('ls').onclick=e=>{if(e.target===$('ls'))$('ls').style.display='none'};
+
+/* ----- backup text files: one per paper, same file overwritten ----- */
+const docBlob=m=>({app:'kagadpatre',v:2,doc:{id:m.id,type:m.type,name:m.name,fileName:m.fileName,created:m.created,updated:m.updated},pages:{[m.type]:getState(m.id)||{}},saved:new Date().toISOString()});
+function allBlob(){saveDoc();return{app:'kagadpatre',v:2,docs:docs.map(m=>({meta:{id:m.id,type:m.type,name:m.name,fileName:m.fileName,created:m.created,updated:m.updated},state:getState(m.id)||{}})),saved:new Date().toISOString()}}
+function importObj(o){
+ const ids=[];
+ const put=(meta,state)=>{
+  if(!meta||!names[meta.type]||!state)return;
+  let m=docs.find(d=>d.id===meta.id);
+  if(!m){
+   const base=meta.name||names[meta.type]+' '+stamp(new Date());let name=base,i=2;
+   while(docs.some(d=>d.name===name))name=base+' ('+(i++)+')';
+   m={id:typeof meta.id==='string'&&meta.id?meta.id:newId(),type:meta.type,name,fileName:meta.fileName&&name===meta.name?meta.fileName:name+'.txt',created:meta.created||Date.now(),updated:meta.updated||Date.now(),pv:''};
+   docs.unshift(m);
+  }else if(meta.updated)m.updated=meta.updated;
+  m.pv=(state.f||[]).filter(x=>String(x).trim()).slice(0,2).join(' · ').slice(0,50);
+  try{localStorage.setItem(DK+m.id,JSON.stringify(state))}catch(e){ok=false}
+  dirty.add(m.id);ids.push(m.id);
+ };
+ if(Array.isArray(o.docs))o.docs.forEach(x=>x&&put(x.meta,x.state));
+ else if(o.doc&&o.pages)put(o.doc,o.pages[o.doc.type]);
+ else if(o.pages){                                   /* old single-paper backup: each filled page becomes its own paper */
+  const now=Date.now();
+  pages.forEach((t,i)=>{const s=o.pages[t];if(hasContent(s)){
+   if(t==='c'&&s.f&&s.f.length===1)s.f=['','','','','',s.f[0],''];
+   put({type:t,name:names[t]+' '+stamp(new Date(now)),created:now,updated:now-i},s)}});
+ }
+ writeIndex();return ids;
+}
+function migrate(){                                    /* bring the old single-paper data in, once */
+ try{
+  const sn=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf(SN)===0)sn.push(k)}
+  sn.sort().reverse();
+  for(const k of [K,BK].concat(sn)){const raw=localStorage.getItem(k),o=raw&&valid(raw);if(o){importObj(o);return o.cur}}
+ }catch(e){}
+ return null;
+}
+
+/* ----- folder on the phone (Chrome / Samsung Internet on Android) ----- */
+const FS=!!window.showDirectoryPicker;
+let dirH=null,fsState='none',lastFile=0,fsErr='',wq=Promise.resolve(),bnOff=false;
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('kagadpatre_fs',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const idbGet=async k=>{const d=await idb();return new Promise((res,rej)=>{const q=d.transaction('h').objectStore('h').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})};
+const idbSet=async(k,v)=>{const d=await idb();return new Promise((res,rej)=>{const q=d.transaction('h','readwrite').objectStore('h').put(v,k);q.onsuccess=()=>res();q.onerror=()=>rej(q.error)})};
+function writeDocFile(m){
+ const text=JSON.stringify(docBlob(m));
+ wq=wq.then(async()=>{
+  try{
+   const fh=await dirH.getFileHandle(m.fileName,{create:true});
+   const w=await fh.createWritable();await w.write(text);await w.close();
+   lastFile=Date.now();fsErr='';return true;
+  }catch(e){
+   fsErr=(e&&e.name)||'error';
+   if(fsErr==='NotAllowedError'||fsErr==='SecurityError')fsState='perm';
+   else if(fsErr==='NotFoundError')fsState='gone';
+   return false;
+  }
+ });
+ return wq;
+}
+async function flushFile(){
+ if(!dirH||fsState!=='ok'||!dirty.size)return;
+ const ids=[...dirty];dirty.clear();
+ for(const id of ids){const m=docs.find(d=>d.id===id);if(!m)continue;if(!await writeDocFile(m))dirty.add(id)}
+ updBanner();
+}
+const BAKRE=/^(दोषारोप पत्र|केस डायरी|पत्र|कोरे पत्र|फेरिस्त) \d{2}-\d{2}-\d{4} \d{2}-\d{2}( \(\d+\))?\.txt$/;
+async function cleanOld(){                              /* delete only this app's own backup files older than N days */
+ if(!dirH||fsState!=='ok'||!settings.autoDel)return;
+ try{
+  const lim=Date.now()-settings.days*864e5,old=[];
+  for await(const h of dirH.values()){
+   if(h.kind!=='file'||!BAKRE.test(h.name)||(curDoc&&h.name===curDoc.fileName))continue;
+   const f=await h.getFile();if(f.lastModified<lim)old.push(h.name);
+  }
+  for(const n of old){try{await dirH.removeEntry(n)}catch(e){}}
+ }catch(e){}
+}
+async function fsInit(){
+ if(!FS)return;
+ try{dirH=(await idbGet('dir'))||null}catch(e){dirH=null}
+ if(dirH){try{fsState=(await dirH.queryPermission({mode:'readwrite'}))==='granted'?'ok':'perm'}catch(e){fsState='perm'}}
+ updBanner();if(fsState==='ok'){flushFile();cleanOld()}
+}
+async function pickDir(){
+ try{
+  const h=await showDirectoryPicker({id:'kagadpatre',mode:'readwrite'});
+  const p=await h.requestPermission({mode:'readwrite'});if(p!=='granted')return;
+  dirH=h;fsState='ok';fsErr='';await idbSet('dir',h);
+  docs.forEach(m=>dirty.add(m.id));await flushFile();cleanOld();
+ }catch(e){
+  if(e&&e.name!=='AbortError')alert('हे फोल्डर निवडता आले नाही.\nफोनमध्ये एक नवीन फोल्डर (उदा. Documents मध्ये "कागदपत्रे") बनवून तो निवडा.');
+ }
+ updBanner();dstat();
+}
+async function grantDir(){
+ try{fsState=(await dirH.requestPermission({mode:'readwrite'}))==='granted'?'ok':'perm'}catch(e){fsState='perm'}
+ if(fsState==='ok'){await flushFile();cleanOld()}
+ updBanner();dstat();
+}
+function updBanner(){
+ let t='',b='';
+ if(FS&&!bnOff){
+  if(fsState==='none'){t='फोनमध्ये बॅकअप फाइल आपोआप जतन होण्यासाठी फोल्डर निवडा.';b='फोल्डर निवडा'}
+  else if(fsState==='perm'){t='बॅकअप फोल्डरला पुन्हा परवानगी द्या.';b='परवानगी द्या'}
+  else if(fsState==='gone'){t='बॅकअप फोल्डर सापडत नाही. पुन्हा निवडा.';b='फोल्डर निवडा'}
+ }
+ $('bn').hidden=!t;$('bt').textContent=t;$('bg').textContent=b;
+}
+$('bg').onclick=()=>fsState==='perm'?grantDir():pickDir();
+addEventListener('pointerup',e=>{if(fsState==='perm'&&dirH&&!(e.target.closest&&e.target.closest('#bn,#fp,#dm')))grantDir()},{once:true});
+$('bx').onclick=()=>{bnOff=true;updBanner()};
+$('fp').onclick=()=>fsState==='perm'?grantDir():pickDir();
+let tmr=null;
+function setTimer(){clearInterval(tmr);tmr=setInterval(()=>{saveDoc();flushFile()},Math.max(2,settings.interval)*1000)}
+
+/* ----- backup dialog ----- */
 const dm=$('dm'),ds=$('ds'),bf=$('bf');
 function dstat(){
  const t=lastSave?new Date(lastSave).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'';
  const lx=+localStorage.getItem(LX)||0;
- ds.textContent=(ok?'✔ माहिती आपोआप या फोनमध्ये जतन होते'+(t?' ('+t+')':''):'⚠ ब्राउझर स्टोरेज बंद आहे, माहिती जतन होत नाही!')
-  +'\nशेवटचा बॅकअप: '+(lx?new Date(lx).toLocaleDateString('en-GB'):'अजून नाही')
-  +'\nआठवड्यातून एकदा बॅकअप जतन करा.'
-  +'\nॲप आवृत्ती: v8';
+ let f;
+ if(!FS)f='⚠ या ब्राउझरमध्ये फोनच्या फोल्डरमध्ये आपोआप फाइल जतन होत नाही (Android Chrome १३२ किंवा नवीन लागते). कागद ॲपमध्ये जतन राहतात; आठवड्यातून एकदा "सर्व कागद बॅकअप" करा.';
+ else if(fsState==='ok')f='✔ फोल्डर: '+(dirH&&dirH.name||'')+(lastFile?' · शेवटची फाइल '+new Date(lastFile).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'');
+ else if(fsState==='perm')f='⚠ फोल्डरला परवानगी हवी आहे';
+ else if(fsState==='gone')f='⚠ फोल्डर सापडत नाही';
+ else f='फोल्डर निवडलेला नाही';
+ if(fsErr&&fsState==='ok')f+='\nत्रुटी: '+fsErr;
+ ds.textContent=(ok?'✔ कागद आपोआप या फोनमध्ये जतन होतात'+(t?' ('+t+')':''):'⚠ ब्राउझर स्टोरेज बंद आहे, माहिती जतन होत नाही!')
+  +'\nएकूण कागद: '+docs.length
+  +'\nशेवटचा संपूर्ण बॅकअप: '+(lx?new Date(lx).toLocaleDateString('en-GB'):'अजून नाही')
+  +'\nॲप आवृत्ती: v10';
  ds.style.whiteSpace='pre-line';
+ $('fst').textContent=f;$('fst').style.whiteSpace='pre-line';
+ $('fsec').hidden=!FS;
+ $('fp').textContent=fsState==='perm'?'परवानगी द्या':(dirH?'फोल्डर बदला':'फोल्डर निवडा');
+ if(fsState==='perm')$('fp').textContent='परवानगी द्या';
+ $('si').value=String(settings.interval);$('sa').checked=!!settings.autoDel;$('sd').value=String(settings.days);$('sd').disabled=!settings.autoDel;
 }
-function backupFile(){
- const o=snap();o.saved=new Date().toISOString();
- const d=new Date(),name='kagadpatre-backup-'+today()+'.txt';
- return new File([JSON.stringify(o)],name,{type:'text/plain'});
-}
-db.onclick=()=>{save();dstat();$('bs').hidden=!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.txt',{type:'text/plain'})]}));$('bi').hidden=!inst;dm.style.display='flex'};
+const fileOf=(o,name)=>new File([JSON.stringify(o)],name,{type:'text/plain'});
+const dlFile=f=>{const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)};
+db.onclick=()=>{saveDoc();dstat();$('bs').hidden=!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.txt',{type:'text/plain'})]}));$('bi').hidden=!inst;dm.style.display='flex'};
 $('bc').onclick=()=>dm.style.display='none';
 dm.onclick=e=>{if(e.target===dm)dm.style.display='none'};
-$('bk').onclick=()=>{
- const f=backupFile(),u=URL.createObjectURL(f),a=document.createElement('a');
- a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();
- setTimeout(()=>URL.revokeObjectURL(u),4000);
- localStorage.setItem(LX,Date.now());dstat();
-};
+$('si').onchange=()=>{settings.interval=+$('si').value||5;saveSettings();setTimer();dstat()};
+$('sa').onchange=()=>{settings.autoDel=$('sa').checked;saveSettings();dstat();cleanOld()};
+$('sd').onchange=()=>{settings.days=+$('sd').value||30;saveSettings();cleanOld()};
+$('b1').onclick=()=>{if(!curDoc)return;saveDoc();dlFile(fileOf(docBlob(curDoc),curDoc.fileName))};
+$('bk').onclick=()=>{dlFile(fileOf(allBlob(),'kagadpatre-backup-'+today()+'.txt'));localStorage.setItem(LX,Date.now());dstat()};
 $('bs').onclick=async()=>{
- try{await navigator.share({files:[backupFile()]});localStorage.setItem(LX,Date.now());dstat()}catch(e){}
+ try{await navigator.share({files:[fileOf(allBlob(),'kagadpatre-backup-'+today()+'.txt')]});localStorage.setItem(LX,Date.now());dstat()}catch(e){}
 };
 $('br').onclick=()=>bf.click();
 bf.onchange=async()=>{
- const f=bf.files[0];bf.value='';if(!f)return;
- const o=valid(await f.text());
- if(!o){alert('ही फाइल बरोबर बॅकअप नाही.');return}
- if(!confirm('सध्याची सर्व माहिती बदलून या बॅकअपमधील माहिती येईल. चालेल?'))return;
- apply(o);save();dstat();dm.style.display='none';
+ const fl=[...bf.files];bf.value='';if(!fl.length)return;
+ const objs=[];for(const f of fl){const o=valid(await f.text());if(o)objs.push(o)}
+ if(!objs.length){alert('ही फाइल बरोबर बॅकअप नाही.');return}
+ if(!confirm('या बॅकअपमधील कागद परत आणायचे का?\n(तेच कागद आधीपासून असतील तर ते बॅकअपप्रमाणे बदलतील.)'))return;
+ saveDoc();let ids=[];objs.forEach(o=>{ids=ids.concat(importObj(o))});
+ if(!ids.length){alert('या फाइलमध्ये कागद सापडले नाहीत.');return}
+ curDoc=null;openDoc(ids[0]);
+ setTitle();dstat();dm.style.display='none';alert(toMr(String(new Set(ids).size))+' कागद परत आले.');
 };
 
 /* install + offline */
@@ -408,21 +630,30 @@ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catc
 
 /* first line of फेरिस्त: if the phone's font is wider, shrink that line a little so nothing overlaps */
 function fitLine(){
- const p=document.getElementById('e');if(!p||!p.offsetWidth)return;
+ for(const pid of ['e','b']){const p=document.getElementById(pid);if(!p||!p.offsetWidth)continue;
  p.querySelectorAll('.fit').forEach(el=>{
-  let sz=13,g=0;el.style.fontSize=sz+'pt';
+  let sz=+el.dataset.fs||13,g=0;el.style.fontSize=sz+'pt';
   while(el.scrollWidth>el.clientWidth+1&&sz>8&&g++<40){sz-=.25;el.style.fontSize=sz+'pt'}
- });
+ });}
 }
-{let q=0;const go=()=>{cancelAnimationFrame(q);q=requestAnimationFrame(fitLine)},pe=document.getElementById('e');
+{let q=0;const go=()=>{cancelAnimationFrame(q);q=requestAnimationFrame(fitLine)};
+ for(const pe of [document.getElementById('e'),document.getElementById('b')]){
  new MutationObserver(go).observe(pe,{childList:true,characterData:true,subtree:true});
- if(window.ResizeObserver)new ResizeObserver(go).observe(pe);
- document.querySelectorAll('#top button').forEach(b=>b.addEventListener('click',()=>setTimeout(fitLine,0)));
+ if(window.ResizeObserver)new ResizeObserver(go).observe(pe);}
  addEventListener('resize',go);
  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);
 }
 
-load();loaded=true;save();
+/* start-up */
+(function(){
+ let a=readIndex(),legacyCur=null;
+ if(a)docs=a;else{docs=[];legacyCur=migrate();writeIndex()}
+ loaded=true;
+ const act=localStorage.getItem(AC);
+ const m=docs.find(d=>d.id===act)||(legacyCur&&docs.find(d=>d.type===legacyCur))||recent();
+ if(m)openDoc(m.id);else{setTitle();showChooser()}
+ setTimer();setInterval(cleanOld,36e5);fsInit();
+})();
 </script>
 </body>
 </html>
